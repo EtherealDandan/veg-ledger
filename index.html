@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>蔬菜批发记账</title>
+<style>
+:root{--green:#2E7D32;--green-l:#4CAF50;--green-d:#1B5E20;--green-bg:#E8F5E9;--orange:#FF9800;--red:#E53935;--red-l:#EF5350;--text:#212121;--text2:#757575;--bg:#F5F5F5;--white:#FFF;--border:#E0E0E0;--shadow:0 2px 8px rgba(0,0,0,.1);--r:12px;--rs:8px;--tab:60px;--hdr:56px}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+input,button,textarea{font-family:inherit;font-size:inherit}
+#app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;background:var(--bg);overflow:hidden}
+.backup-bar{background:#FFF3E0;color:var(--orange);padding:10px 16px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;cursor:pointer;position:relative;z-index:50}
+.backup-bar .x{background:none;border:none;color:var(--orange);font-size:18px;cursor:pointer;position:absolute;right:8px}
+.page{display:none;padding-bottom:calc(var(--tab) + 80px)}
+.page.active{display:block}
+.hdr{position:sticky;top:0;z-index:10;background:var(--green);color:var(--white);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;height:var(--hdr);box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.hdr h1{font-size:20px;font-weight:600}
+.hdr .r{display:flex;gap:8px}
+.pcont{padding:12px 16px}
+.tab{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:var(--tab);background:var(--white);display:flex;border-top:1px solid var(--border);z-index:100;box-shadow:0 -2px 8px rgba(0,0,0,.06)}
+.tab-i{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--text2);-webkit-user-select:none;user-select:none}
+.tab-i.active{color:var(--green)}
+.tab-i .ic{font-size:22px;line-height:1}
+.tab-i .lb{font-size:11px;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;border:none;border-radius:var(--rs);font-size:16px;font-weight:500;cursor:pointer;transition:all .15s;min-height:48px;-webkit-user-select:none;user-select:none}
+.btn:active{transform:scale(.97)}
+.btn-p{background:var(--green);color:var(--white)}
+.btn-p:active{background:var(--green-d)}
+.btn-o{background:var(--white);color:var(--green);border:2px solid var(--green)}
+.btn-d{background:var(--red);color:var(--white)}
+.btn-g{background:#9E9E9E;color:var(--white)}
+.btn-b{width:100%}
+.btn-l{padding:14px 20px;font-size:17px;min-height:52px}
+.btn-xl{padding:16px 20px;font-size:18px;font-weight:600;min-height:56px}
+.btn-sm{padding:8px 14px;font-size:14px;min-height:36px}
+.btn-c{background:none;border:none;font-size:22px;color:var(--text2);cursor:pointer;padding:4px 8px;min-height:36px;min-width:36px;display:flex;align-items:center;justify-content:center}
+.btn-bk{background:none;border:none;font-size:28px;color:var(--green);cursor:pointer;padding:0 8px 0 0;min-height:36px;font-weight:300}
+.sec{margin-bottom:16px}
+.sec-t{font-size:14px;font-weight:600;color:var(--text2);margin-bottom:8px;padding-left:2px}
+.fg{margin-bottom:16px}
+.fg label{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.req{color:var(--red)}
+input[type=text],input[type=number],input[type=tel],textarea{width:100%;padding:12px 14px;border:2px solid var(--border);border-radius:var(--rs);font-size:16px;background:var(--white);min-height:48px;-webkit-appearance:none}
+input:focus,textarea:focus{outline:none;border-color:var(--green)}
+.sb{margin-bottom:12px}.sb input{border-radius:24px;padding-left:20px}
+.cust-sel{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--green-bg);border-radius:var(--rs);border:2px solid var(--green-l)}
+.cust-sel .n{font-size:18px;font-weight:600;color:var(--green-d)}
+.cust-sel .ch{font-size:14px;color:var(--green);cursor:pointer}
+.bi-card{background:var(--white);border-radius:var(--rs);padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow);position:relative}
+.bi-top{display:flex;justify-content:space-between;align-items:center}
+.bi-name{font-size:16px;font-weight:600;color:var(--green-d)}
+.bi-acts{display:flex;gap:12px;align-items:center}
+.bi-acts span{cursor:pointer;font-size:13px}
+.bi-acts .edit{color:var(--green)}
+.bi-acts .del{color:var(--red-l)}
+.bi-detail{font-size:13px;color:var(--text2);line-height:1.5;margin-top:4px}
+.bi-total{font-size:17px;font-weight:700;color:var(--orange);text-align:right;margin-top:4px}
+.bill-fixed{position:fixed;bottom:var(--tab);left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--white);padding:12px 16px;border-top:1px solid var(--border);z-index:50;box-shadow:0 -2px 8px rgba(0,0,0,.06)}
+.bill-fixed .tot{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.bill-fixed .tot-amt{font-size:28px;font-weight:700;color:var(--orange)}
+.bill-fixed .btns{display:flex;gap:10px}
+.bill-fixed .btns .btn{flex:1}
+.cust-card{background:var(--white);border-radius:var(--rs);padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.cust-card:active{transform:scale(.98)}
+.cust-info{flex:1}.cust-nm{font-size:17px;font-weight:600}.cust-nt{font-size:13px;color:var(--text2);margin-top:2px}
+.cust-debt{text-align:right}.cust-amt{font-size:18px;font-weight:700}.cust-amt.red{color:var(--red)}.cust-amt.green{color:var(--green)}.cust-lb{font-size:12px;color:var(--text2)}
+.empty{text-align:center;padding:40px 20px;color:var(--text2)}.empty .ic{font-size:48px;margin-bottom:12px}.empty .tx{font-size:15px}
+.pk-list{max-height:300px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pk-item{padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.pk-item:active{background:var(--green-bg)}
+.vg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px}
+.vg-tag{padding:12px 8px;text-align:center;background:var(--green-bg);border-radius:var(--rs);cursor:pointer;font-size:15px;font-weight:500;color:var(--green-d);border:2px solid transparent;min-height:48px;display:flex;align-items:center;justify-content:center}
+.vg-tag:active{background:var(--green-l);color:var(--white);border-color:var(--green)}
+.det-info{background:var(--white);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:var(--shadow);text-align:center}
+.det-lb{font-size:14px;color:var(--text2);margin-bottom:4px}.det-amt{font-size:36px;font-weight:700;color:var(--red)}.det-nt{font-size:14px;color:var(--text2);margin-top:4px}
+.bill-c{background:var(--white);border-radius:var(--rs);padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer}
+.bill-c:active{transform:scale(.98)}
+.bill-c .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.bill-c .dt{font-size:13px;color:var(--text2)}.bill-c .am{font-size:18px;font-weight:700;color:var(--green-d)}
+.bill-c .it{font-size:13px;color:var(--text2);line-height:1.4}
+.bill-c .st{display:inline-block;font-size:12px;padding:2px 8px;border-radius:4px;margin-top:6px}
+.bill-c .st.ok{background:#E8F5E9;color:var(--green)}.bill-c .st.no{background:#FFF3E0;color:var(--orange)}
+.stats-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.st-card{background:var(--white);border-radius:var(--rs);padding:14px 10px;text-align:center;box-shadow:var(--shadow)}
+.st-card .lb{font-size:12px;color:var(--text2);margin-bottom:4px}.st-card .vl{font-size:20px;font-weight:700}
+.st-card .vl.g{color:var(--green)}.st-card .vl.o{color:var(--orange)}.st-card .vl.r{color:var(--red)}
+.st-cust{background:var(--white);border-radius:var(--rs);padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.st-cust .nm{font-size:16px;font-weight:600;margin-bottom:6px}
+.st-cust .rw{display:flex;justify-content:space-between;font-size:13px;color:var(--text2);line-height:1.6}
+.st-cust .rw span:last-child{font-weight:500;color:var(--text)}
+.date-tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.date-tab{padding:8px 14px;border-radius:20px;border:1px solid var(--border);background:var(--white);font-size:13px;white-space:nowrap;cursor:pointer}
+.date-tab.active{background:var(--green);color:var(--white);border-color:var(--green)}
+.set-g{background:var(--white);border-radius:var(--rs);margin-bottom:16px;box-shadow:var(--shadow);overflow:hidden;padding:4px 0}
+.set-i{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.set-i:last-child{border-bottom:none}
+.set-i label{font-size:15px;font-weight:500;color:var(--text2);white-space:nowrap;margin-right:12px}
+.set-i input{flex:1;text-align:right;border:none;background:transparent;min-height:36px;font-size:15px}
+.set-i.click{cursor:pointer}.set-i.click:active{background:var(--green-bg)}
+.set-i span{font-size:15px}.arr{font-size:20px;color:var(--text2)}
+.bk-hint{text-align:center;font-size:13px;color:var(--text2);margin-top:8px;padding:0 16px 12px}
+.pre-list{padding:4px 0}.pre-i{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--white);border-bottom:1px solid var(--border)}
+.pre-nm{font-size:16px;font-weight:500}.pre-del{color:var(--red-l);font-size:14px;cursor:pointer;padding:6px 12px;min-height:36px;display:flex;align-items:center}
+.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center}
+.modal.show{display:flex}
+.mc{background:var(--white);border-radius:var(--r);width:90%;max-width:400px;max-height:85vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.mc-bot{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;max-height:70vh;border-radius:var(--r) var(--r) 0 0}
+.mc-full{max-width:480px;width:100%;max-height:100vh;height:100vh;border-radius:0}
+.mc-up{animation:slideUp .25s ease-out}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--white);z-index:1}
+.mh h3{font-size:17px;font-weight:600;flex:1;text-align:center}
+.mb{padding:16px}.mb-s{padding:16px;padding-bottom:140px;overflow-y:auto}
+.ms{font-size:14px;color:var(--text2);margin-bottom:12px}
+.mf{position:sticky;bottom:0;background:var(--white);padding:12px 16px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:2}
+.mf span{font-size:14px;color:var(--text2)}
+.dp-item{background:var(--white);border-radius:var(--rs);padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+.dp-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.dp-nm{font-size:17px;font-weight:600;color:var(--green-d);cursor:pointer}
+.dp-del{color:var(--red-l);font-size:13px;cursor:pointer;padding:4px 8px}
+.dp-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.dp-row label{font-size:14px;color:var(--text2);white-space:nowrap;min-width:50px}
+.dp-row input{flex:1;min-width:0}
+.ct-btns{display:flex;gap:8px;margin-bottom:8px}
+.ct-btn{flex:1;padding:10px 4px;text-align:center;border:2px solid var(--border);border-radius:var(--rs);cursor:pointer;font-size:14px;font-weight:500;background:var(--white);min-height:44px}
+.ct-btn.active{border-color:var(--green);background:var(--green-bg);color:var(--green-d)}
+.ice-btns{display:flex;gap:8px;margin-bottom:8px}
+.ice-btn{flex:1;padding:10px 4px;text-align:center;border:2px solid var(--border);border-radius:var(--rs);cursor:pointer;font-size:14px;font-weight:500;background:var(--white);min-height:44px}
+.ice-btn.active{border-color:var(--green);background:var(--green-bg);color:var(--green-d)}
+.calc-step{margin-bottom:20px}
+.calc-step-t{font-size:16px;font-weight:600;margin-bottom:8px;color:var(--green-d)}
+.calc-step-h{font-size:13px;color:var(--text2);margin-bottom:8px}
+.dish-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.dish-cap{padding:10px 16px;background:var(--green-bg);border:2px solid transparent;border-radius:24px;cursor:pointer;font-size:15px;font-weight:500;color:var(--green-d);white-space:nowrap;min-height:44px;display:flex;align-items:center}
+.dish-cap.active{border-color:var(--green);background:var(--green);color:var(--white)}
+.dish-cap:active{transform:scale(.95)}
+.dish-cap .pr{font-size:12px;opacity:.7;margin-left:4px}
+.ci-row{display:flex;align-items:center;gap:8px}
+.ci-row label{font-size:14px;color:var(--text2);white-space:nowrap;min-width:60px}
+.ci-row input{flex:1;min-width:0;font-size:20px;font-weight:600}
+.ci-unit{font-size:15px;color:var(--text2);white-space:nowrap}
+.qk-btns{display:flex;gap:8px;margin-top:8px}
+.qk-btn{flex:1;padding:10px;text-align:center;background:var(--green-bg);border:1px solid var(--green-l);border-radius:var(--rs);cursor:pointer;font-size:16px;font-weight:600;color:var(--green-d);min-height:44px}
+.qk-btn:active{background:var(--green);color:var(--white)}
+.cr-group{display:flex;gap:8px}
+.cr-btn{flex:1;padding:12px 8px;text-align:center;border:2px solid var(--border);border-radius:var(--rs);cursor:pointer;background:var(--white);min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cr-btn.active{border-color:var(--green);background:var(--green-bg)}
+.cr-btn .t{font-size:15px;font-weight:600}.cr-btn .d{font-size:12px;color:var(--text2);margin-top:2px}
+.tg-group{display:flex;gap:8px}
+.tg-btn{flex:1;padding:12px 8px;text-align:center;border:2px solid var(--border);border-radius:var(--rs);cursor:pointer;background:var(--white);font-size:15px;font-weight:500;min-height:48px;display:flex;align-items:center;justify-content:center}
+.tg-btn.active{border-color:var(--green);background:var(--green-bg);color:var(--green-d)}
+.calc-res{position:sticky;bottom:0;background:var(--white);border-top:2px solid var(--green);padding:12px 16px;z-index:5}
+.calc-res .det{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:4px}
+.calc-res .det strong{color:var(--text)}
+.calc-res .tot{font-size:20px;font-weight:700;color:var(--green-d)}
+.calc-res .tot strong{font-size:24px}
+.calc-btns{display:flex;gap:10px;margin-top:10px}
+.calc-btns .btn{flex:1}
+.mic-btn{width:44px;height:44px;border-radius:50%;border:2px solid var(--green);background:var(--green-bg);color:var(--green);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.mic-btn.rec{border-color:var(--red);background:var(--red);color:var(--white);animation:blink 1s infinite}
+.mic-btn.off{border-color:#ccc;background:#f5f5f5;color:#ccc;cursor:not-allowed}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+.mic-status{font-size:12px;color:var(--text2);text-align:center;margin-top:4px;min-height:18px}
+.mic-result{font-size:13px;color:var(--green-d);text-align:center;margin-top:4px;min-height:18px;background:var(--green-bg);border-radius:4px;padding:4px 8px}
+.rcpt-body{padding:0}
+.rcpt-area{padding:16px;display:flex;justify-content:center;background:#f0f0f0}
+.rcpt-area img{max-width:100%;border:1px solid var(--border);border-radius:4px}
+.rcpt-acts{padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.rcpt-hint{text-align:center;font-size:13px;color:var(--text2);margin-bottom:4px}
+.bd-rcpt{background:#fff;border:1px dashed #ccc;border-radius:4px;padding:16px;font-family:"Courier New",Courier,monospace}
+.bd-line{display:flex;justify-content:space-between;font-size:14px;line-height:1.8}
+.bd-div{border:none;border-top:1px dashed #999;margin:8px 0}
+.bd-tot{font-size:18px;font-weight:700;text-align:center;padding:8px 0}
+.bd-ft{text-align:center;font-size:13px;color:#666;margin-top:4px}
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:10px 24px;border-radius:24px;font-size:14px;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.pay-rec{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+.pay-rec:last-child{border-bottom:none}
+.pay-amt{color:var(--green);font-weight:600}
+.pay-nt{color:var(--text2);font-size:12px}
+.conf-dlg{display:flex;gap:10px;margin-top:16px}
+.conf-dlg .btn{flex:1}
+@media(min-width:481px){body{background:#e0e0e0}#app{box-shadow:0 0 20px rgba(0,0,0,.15)}}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#ccc;border-radius:2px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.bi-card,.cust-card,.bill-c,.st-card{animation:fadeIn .2s ease-out}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="backup-bar" class="backup-bar" style="display:none" onclick="doBackup()"><span>⚠️ 超过1天没备份了，点这里备份</span><button class="x" onclick="event.stopPropagation();closeBackupBar()">✕</button></div>
+<!-- 记账页 -->
+<div id="pg-bill" class="page active">
+<div class="hdr"><h1>🥬 记账</h1></div>
+<div class="pcont">
+<div class="sec"><div class="sec-t">客户</div><div id="bill-cust"><button class="btn btn-b btn-o" onclick="showCustPicker()">点这里选客户</button></div></div>
+<div class="sec"><div class="sec-t">已加的菜</div><div id="bill-items"></div></div>
+</div>
+<div class="bill-fixed">
+<div class="tot"><span>一共</span><span id="bill-total" class="tot-amt">¥0.00</span></div>
+<div class="btns">
+<button class="btn btn-o btn-l" onclick="openCalc()">＋ 加一道菜</button>
+<button class="btn btn-p btn-l" onclick="genBill()">开账单</button>
+</div>
+</div>
+</div>
+<!-- 客户页 -->
+<div id="pg-cust" class="page">
+<div class="hdr"><h1>👥 客户</h1><button class="btn btn-sm btn-p" onclick="showAddCust()">新增</button></div>
+<div class="pcont"><div id="cust-list"></div></div>
+</div>
+<!-- 统计页 -->
+<div id="pg-stat" class="page">
+<div class="hdr"><h1>📊 统计</h1></div>
+<div class="pcont">
+<div class="date-tabs" id="date-tabs"></div>
+<div id="stat-cards" class="stats-cards"></div>
+<div class="sec-t">按客户汇总</div>
+<div id="stat-by-cust"></div>
+<button class="btn btn-b btn-o" onclick="exportStats()" style="margin-top:12px">导出这张表</button>
+</div>
+</div>
+<!-- 我的页 -->
+<div id="pg-me" class="page">
+<div class="hdr"><h1>⚙️ 我的</h1></div>
+<div class="pcont">
+<div class="set-g">
+<div class="set-i"><label>店名</label><input type="text" id="s-shop" value="蔬菜批发" onchange="saveSet('shopName',this.value)"></div>
+<div class="set-i"><label>记账人</label><input type="text" id="s-who" placeholder="你的名字" onchange="saveSet('whoName',this.value)"></div>
+</div>
+<div class="set-g">
+<div class="set-i"><label>大筐重(斤)</label><input type="number" inputmode="decimal" id="s-bw" value="5" onchange="saveSet('bigW',+this.value)"></div>
+<div class="set-i"><label>大筐收(元)</label><input type="number" inputmode="decimal" id="s-bp" value="40" onchange="saveSet('bigP',+this.value)"></div>
+<div class="set-i"><label>小筐重(斤)</label><input type="number" inputmode="decimal" id="s-sw" value="4" onchange="saveSet('smW',+this.value)"></div>
+<div class="set-i"><label>小筐收(元)</label><input type="number" inputmode="decimal" id="s-sp" value="30" onchange="saveSet('smP',+this.value)"></div>
+<div class="set-i"><label>冰瓶重(斤/个)</label><input type="number" inputmode="decimal" id="s-iw" value="1.5" onchange="saveSet('iceW',+this.value)"></div>
+</div>
+<div class="set-g">
+<div class="set-i click" onclick="openDailyPrice()"><span>设置今日菜价</span><span class="arr">›</span></div>
+<div class="set-i click" onclick="showPreset()"><span>预设菜品管理</span><span class="arr">›</span></div>
+</div>
+<div class="set-g">
+<button class="btn btn-p btn-b btn-xl" onclick="doBackup()">📥 一键备份</button>
+<p class="bk-hint">备份文件发到微信文件传输助手存着</p>
+</div>
+<div class="set-g">
+<button class="btn btn-o btn-b" onclick="triggerImport()">📂 从备份恢复</button>
+<input type="file" id="imp-file" accept=".json" style="display:none" onchange="handleImport(event)">
+</div>
+</div>
+</div>
+<!-- Tab -->
+<nav class="tab">
+<div class="tab-i active" data-p="bill" onclick="switchTab('bill')"><span class="ic">📝</span><span class="lb">记账</span></div>
+<div class="tab-i" data-p="cust" onclick="switchTab('cust')"><span class="ic">👥</span><span class="lb">客户</span></div>
+<div class="tab-i" data-p="stat" onclick="switchTab('stat')"><span class="ic">📊</span><span class="lb">统计</span></div>
+<div class="tab-i" data-p="me" onclick="switchTab('me')"><span class="ic">⚙️</span><span class="lb">我的</span></div>
+</nav>
+</div>
+<!-- 弹窗：今日菜价 -->
+<div id="m-dp" class="modal modal-full"><div class="mc mc-full mc-up">
+<div class="mh"><h3>今天的菜价</h3></div>
+<div class="mb ms"><p class="ms">把今天每种菜的价格和筐的情况设好，后面记账直接选</p><div id="dp-list"></div>
+<button class="btn btn-b btn-o btn-l" onclick="addDpDish()" style="margin-top:12px">＋ 加一种菜</button></div>
+<div class="mf"><span id="dp-cnt">共0种菜</span><button class="btn btn-p btn-l" onclick="saveDp()">保存并开始记账</button></div>
+</div></div>
+<!-- 弹窗：称重计算器 -->
+<div id="m-calc" class="modal modal-full"><div class="mc mc-full mc-up">
+<div class="mh">
+<button class="btn-bk" onclick="closeCalc()">‹</button>
+<h3>算一下这道菜</h3>
+<button class="mic-btn" id="mic-btn" onclick="toggleMic()">🎤</button>
+</div>
+<div class="mic-status" id="mic-status"></div>
+<div class="mic-result" id="mic-result" style="display:none"></div>
+<div class="mb ms">
+<div class="calc-step"><div class="calc-step-t">第1步：选菜</div><div id="calc-dishes" class="dish-list"></div></div>
+<div class="calc-step"><div class="calc-step-t">第2步：称出来的总重</div><p class="calc-step-h">连筐带冰瓶一起称的斤数</p>
+<div class="ci-row"><input type="number" inputmode="decimal" id="c-gross" placeholder="0" step="0.1" oninput="calcUp()"><span class="ci-unit">斤</span></div>
+<div class="qk-btns"><button class="qk-btn" onclick="adjGross(1)">+1</button><button class="qk-btn" onclick="adjGross(5)">+5</button><button class="qk-btn" onclick="adjGross(10)">+10</button></div></div>
+<div class="calc-step"><div class="calc-step-t">第3步：筐的情况</div>
+<div class="cr-group" id="c-crate-grp">
+<button class="cr-btn" data-t="big" onclick="selCrate('big')"><span class="t">大筐</span><span class="d" id="cr-big-d"></span></button>
+<button class="cr-btn" data-t="small" onclick="selCrate('small')"><span class="t">小筐</span><span class="d" id="cr-sm-d"></span></button>
+<button class="cr-btn" data-t="none" onclick="selCrate('none')"><span class="t">不用筐</span><span class="d">不减不加</span></button>
+</div>
+<button class="btn btn-sm btn-o" onclick="togCustomCrate()" style="margin-top:8px">自定义筐</button>
+<div id="c-custom-crate" style="display:none;margin-top:8px">
+<div class="ci-row"><label>筐重</label><input type="number" inputmode="decimal" id="c-cw" placeholder="0" step="0.1" oninput="calcUp()"><span class="ci-unit">斤</span></div>
+<div class="ci-row" style="margin-top:6px"><label>筐钱</label><input type="number" inputmode="decimal" id="c-cp" placeholder="0" step="0.1" oninput="calcUp()"><span class="ci-unit">元</span></div>
+</div></div>
+<div class="calc-step"><div class="calc-step-t">第4步：冰瓶</div>
+<div class="tg-group"><button class="tg-btn" id="ice-y" onclick="togIce(true)">有冰瓶</button><button class="tg-btn active" id="ice-n" onclick="togIce(false)">没有</button></div>
+<div id="ice-area" style="display:none;margin-top:8px">
+<div class="ci-row"><label>个数</label><input type="number" inputmode="numeric" id="c-ic" placeholder="0" step="1" value="0" oninput="calcUp()"></div>
+<div class="qk-btns" style="margin-top:4px"><button class="qk-btn" onclick="setIC(1)">1</button><button class="qk-btn" onclick="setIC(2)">2</button><button class="qk-btn" onclick="setIC(3)">3</button></div>
+<div class="ci-row" style="margin-top:6px"><label>每个重</label><input type="number" inputmode="decimal" id="c-iw" placeholder="0" step="0.1" oninput="calcUp()"><span class="ci-unit">斤/个</span></div>
+<div class="qk-btns" style="margin-top:4px"><button class="qk-btn" onclick="setIW(1)">1</button><button class="qk-btn" onclick="setIW(1.5)">1.5</button><button class="qk-btn" onclick="setIW(2)">2</button></div>
+<div style="font-size:14px;color:var(--text2);text-align:right;margin-top:6px" id="ice-tot">共0斤</div></div></div>
+<div class="calc-step"><div class="calc-step-t">第5步：其他要去掉的</div><p class="calc-step-h">洒水、袋子、包装这些，没有就填0</p>
+<div class="ci-row"><input type="number" inputmode="decimal" id="c-ded" placeholder="0" step="0.1" value="0" oninput="calcUp()"><span class="ci-unit">斤</span></div>
+<div class="qk-btns"><button class="qk-btn" onclick="setDed(0.5)">0.5</button><button class="qk-btn" onclick="setDed(1)">1</button><button class="qk-btn" onclick="setDed(2)">2</button></div></div>
+<div class="calc-step"><div class="calc-step-t">第6步：单价</div>
+<div class="ci-row"><input type="number" inputmode="decimal" id="c-price" placeholder="0" step="0.1" oninput="calcUp()"><span class="ci-unit">元/斤</span></div></div>
+</div>
+<div class="calc-res">
+<div class="det"><div>菜的实际重量：<strong id="cr-net">0</strong> 斤</div><div>菜钱：<strong id="cr-veg">0</strong> 元 ＋ 筐钱：<strong id="cr-crate">0</strong> 元</div></div>
+<div class="tot">这项总共：<strong id="cr-total">¥0.00</strong></div>
+<div class="calc-btns"><button class="btn btn-g btn-l" onclick="closeCalc()">取消</button><button class="btn btn-p btn-l" onclick="confirmCalc()">好的，加进去</button></div>
+</div>
+</div></div>
+<!-- 弹窗：客户选择 -->
+<div id="m-cpick" class="modal" onclick="closeMonBg(event,'m-cpick')"><div class="mc mc-bot">
+<div class="mh"><h3>选择客户</h3><button class="btn-c" onclick="closeM('m-cpick')">✕</button></div>
+<div class="mb"><div class="sb"><input type="text" id="cp-srch" placeholder="搜索客户..." oninput="filtCust()"></div>
+<div id="cp-list" class="pk-list"></div>
+<button class="btn btn-b btn-o" onclick="showAddCust()" style="margin-top:8px">＋ 快速新增客户</button></div>
+</div></div>
+<!-- 弹窗：新增/编辑客户 -->
+<div id="m-acust" class="modal" onclick="closeMonBg(event,'m-acust')"><div class="mc">
+<div class="mh"><h3 id="acust-title">新增客户</h3><button class="btn-c" onclick="closeM('m-acust')">✕</button></div>
+<div class="mb">
+<input type="hidden" id="acust-id">
+<div class="fg"><label>姓名 <span class="req">*</span></label><input type="text" id="acust-name" placeholder="客户姓名"></div>
+<div class="fg"><label>电话</label><input type="tel" id="acust-phone" placeholder="电话（选填）"></div>
+<div class="fg"><label>备注</label><input type="text" id="acust-note" placeholder="备注（选填）"></div>
+<button class="btn btn-p btn-b" onclick="saveCust()">保存</button>
+</div></div></div>
+<!-- 弹窗：客户详情 -->
+<div id="m-cdet" class="modal modal-full" onclick="closeMonBg(event,'m-cdet')"><div class="mc mc-full">
+<div class="mh"><button class="btn-bk" onclick="closeM('m-cdet')">‹</button><h3 id="cdet-name">客户详情</h3></div>
+<div class="mb ms">
+<div class="det-info"><div class="det-lb">当前欠款</div><div class="det-amt" id="cdet-debt">¥0.00</div><div class="det-nt" id="cdet-note"></div></div>
+<button class="btn btn-p btn-b" onclick="showPay()">＋ 收了一笔钱</button>
+<div class="sec-t" style="margin-top:16px">账单记录</div><div id="cdet-bills"></div>
+<div class="sec-t" style="margin-top:16px">收款记录</div><div id="cdet-pays"></div>
+</div></div></div>
+<!-- 弹窗：记录收款 -->
+<div id="m-pay" class="modal" onclick="closeMonBg(event,'m-pay')"><div class="mc">
+<div class="mh"><h3>记录收款</h3><button class="btn-c" onclick="closeM('m-pay')">✕</button></div>
+<div class="mb">
+<div class="fg"><label>收款金额 <span class="req">*</span></label><input type="number" inputmode="decimal" id="pay-amt" placeholder="输入金额" step="0.01"></div>
+<div class="fg"><label>收款方式</label>
+<div class="tg-group" id="pay-method-grp">
+<button class="tg-btn active" data-m="微信" onclick="selPayM(this)">微信</button>
+<button class="tg-btn" data-m="支付宝" onclick="selPayM(this)">支付宝</button>
+<button class="tg-btn" data-m="现金" onclick="selPayM(this)">现金</button>
+<button class="tg-btn" data-m="其他" onclick="selPayM(this)">其他</button>
+</div></div>
+<div class="fg"><label>备注</label><input type="text" id="pay-note" placeholder="备注（选填）"></div>
+<div class="fg"><label>日期</label><input type="date" id="pay-date"></div>
+<button class="btn btn-p btn-b" onclick="savePay()">确认收款</button>
+</div></div></div>
+<!-- 弹窗：小票预览 -->
+<div id="m-rcpt" class="modal" onclick="closeMonBg(event,'m-rcpt')"><div class="mc">
+<div class="mh"><h3>账单小票</h3><button class="btn-c" onclick="closeM('m-rcpt')">✕</button></div>
+<div class="mb rcpt-body">
+<div id="rcpt-prev" class="rcpt-area"></div>
+<div class="rcpt-acts">
+<p class="rcpt-hint">截图或保存后发给微信里的客户</p>
+<button class="btn btn-p btn-b" onclick="dlRcpt()">保存图片</button>
+<button class="btn btn-o btn-b" onclick="shareRcpt()">分享</button>
+</div></div></div></div>
+<!-- 弹窗：预设菜品 -->
+<div id="m-preset" class="modal modal-full" onclick="closeMonBg(event,'m-preset')"><div class="mc mc-full">
+<div class="mh"><button class="btn-bk" onclick="closeM('m-preset')">‹</button><h3>预设菜品管理</h3><button class="btn btn-sm btn-p" onclick="showAddPre()">新增</button></div>
+<div class="mb ms"><div id="pre-list" class="pre-list"></div></div></div></div>
+<!-- 弹窗：新增预设菜品 -->
+<div id="m-apre" class="modal" onclick="closeMonBg(event,'m-apre')"><div class="mc">
+<div class="mh"><h3>新增菜品</h3><button class="btn-c" onclick="closeM('m-apre')">✕</button></div>
+<div class="mb"><div class="fg"><label>菜名 <span class="req">*</span></label><input type="text" id="apre-name" placeholder="如：白菜、土豆"></div>
+<button class="btn btn-p btn-b" onclick="addPre()">确认新增</button></div></div></div>
+<!-- 弹窗：选预设加到今日菜价 -->
+<div id="m-pre4dp" class="modal" onclick="closeMonBg(event,'m-pre4dp')"><div class="mc mc-bot">
+<div class="mh"><h3>选择菜品</h3><button class="btn-c" onclick="closeM('m-pre4dp')">✕</button></div>
+<div class="mb"><div id="pre4dp-list" class="pk-list vg-grid"></div>
+<button class="btn btn-b btn-o" onclick="addManualDish()" style="margin-top:8px">手动输入菜名</button></div></div></div>
+<!-- 弹窗：手动输入菜名 -->
+<div id="m-manual" class="modal" onclick="closeMonBg(event,'m-manual')"><div class="mc">
+<div class="mh"><h3>输入菜名</h3><button class="btn-c" onclick="closeM('m-manual')">✕</button></div>
+<div class="mb"><div class="fg"><label>菜名</label><input type="text" id="manual-name" placeholder="输入菜名"></div>
+<button class="btn btn-p btn-b" onclick="confirmManual()">确定</button></div></div></div>
+<!-- 弹窗：账单详情 -->
+<div id="m-bdet" class="modal modal-full" onclick="closeMonBg(event,'m-bdet')"><div class="mc mc-full">
+<div class="mh"><button class="btn-bk" onclick="closeM('m-bdet')">‹</button><h3>账单详情</h3></div>
+<div class="mb ms"><div id="bdet-content"></div></div></div></div>
+<!-- 弹窗：确认 -->
+<div id="m-conf" class="modal" onclick="closeMonBg(event,'m-conf')"><div class="mc">
+<div class="mh"><h3 id="conf-title">确认</h3><button class="btn-c" onclick="closeM('m-conf')">✕</button></div>
+<div class="mb"><p id="conf-msg" style="font-size:16px;margin-bottom:8px"></p>
+<div class="conf-dlg"><button class="btn btn-o" onclick="closeM('m-conf')">取消</button><button class="btn btn-p" id="conf-ok" onclick="">确定</button></div></div></div></div>
+<div id="toast" class="toast"></div>
+<script>
+// ===== 蔬菜批发记账 - 全部逻辑 =====
+let db=null,curCustId=null,curBillId=null,bItems=[],calcEditIdx=-1,dpData=[],pendImp=null,payMethod='微信';
+const DBN='veg_ledger_db',DBV=1,ST=['customers','bills','payments','dishes','daily_prices','settings'];
+// 金额用分（整数）算，避免小数误差
+function toC(y){return Math.round((parseFloat(y)||0)*100)}
+function frC(c){return((c||0)/100).toFixed(2)}
+function fmtC(c){return'¥'+frC(c)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).substr(2,6)}
+function fmtD(d){const dt=d?new Date(d):new Date();return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')}
+function fmtDT(d){const dt=d?new Date(d):new Date();return fmtD(dt)+' '+String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0')}
+function today(){return fmtD(new Date())}
+function esc(s){if(!s)return'';const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function toast(m,d){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),d||2000)}
+function openM(id){document.getElementById(id).classList.add('show')}
+function closeM(id){document.getElementById(id).classList.remove('show')}
+function closeMonBg(e,id){if(e.target===e.currentTarget)closeM(id)}
+function confirm2(title,msg,fn){document.getElementById('conf-title').textContent=title;document.getElementById('conf-msg').textContent=msg;document.getElementById('conf-ok').onclick=()=>{closeM('m-conf');fn()};openM('m-conf')}
+
+// ===== IndexedDB =====
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,DBV);r.onupgradeneeded=e=>{const d=e.target.result;ST.forEach(n=>{if(!d.objectStoreNames.contains(n)){const s=d.createObjectStore(n,{keyPath:'id'});if(n==='customers')s.createIndex('name','name',{unique:false});if(n==='bills'){s.createIndex('customerId','customerId',{unique:false});s.createIndex('date','date',{unique:false})}if(n==='payments'){s.createIndex('customerId','customerId',{unique:false});s.createIndex('billId','billId',{unique:false})}if(n==='dishes')s.createIndex('name','name',{unique:false});if(n==='daily_prices')s.createIndex('date','date',{unique:false})}})};r.onsuccess=e=>{db=e.target.result;res(db)};r.onerror=e=>rej(e.target.error)})}
+function dbPut(s,d){return new Promise((res,rej)=>{const tx=db.transaction(s,'readwrite');const st=tx.objectStore(s);const r=st.put(d);r.onsuccess=()=>res(d);r.onerror=()=>rej(r.error)})}
+function dbGet(s,id){return new Promise((res,rej)=>{const tx=db.transaction(s,'readonly');const r=tx.objectStore(s).get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function dbAll(s){return new Promise((res,rej)=>{const tx=db.transaction(s,'readonly');const r=tx.objectStore(s).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function dbDel(s,id){return new Promise((res,rej)=>{const tx=db.transaction(s,'readwrite');const r=tx.objectStore(s).delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function dbIdx(s,idx,v){return new Promise((res,rej)=>{const tx=db.transaction(s,'readonly');const r=tx.objectStore(s).index(idx).getAll(v);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function dbClr(s){return new Promise((res,rej)=>{const tx=db.transaction(s,'readwrite');const r=tx.objectStore(s).clear();r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+
+// ===== 页面切换 =====
+function switchTab(p){document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.tab-i').forEach(e=>e.classList.remove('active'));document.getElementById('pg-'+p).classList.add('active');document.querySelector(`.tab-i[data-p="${p}"]`).classList.add('active');if(p==='cust')renderCustList();if(p==='stat')renderStats();if(p==='me')loadSets()}
+
+// ===== 设置 =====
+async function getS(k,d){const r=await dbGet('settings',k);return r?r.value:d}
+async function saveSet(k,v){await dbPut('settings',{id:k,value:v})}
+async function loadSets(){document.getElementById('s-shop').value=await getS('shopName','蔬菜批发');document.getElementById('s-who').value=await getS('whoName','');document.getElementById('s-bw').value=await getS('bigW',5);document.getElementById('s-bp').value=await getS('bigP',40);document.getElementById('s-sw').value=await getS('smW',4);document.getElementById('s-sp').value=await getS('smP',30);document.getElementById('s-iw').value=await getS('iceW',1.5)}
+
+// ===== 备份 =====
+async function getAllData(){const d={};for(const s of ST)d[s]=await dbAll(s);return d}
+async function restoreAll(d){for(const s of ST){await dbClr(s);if(d[s]&&Array.isArray(d[s]))for(const i of d[s])await dbPut(s,i)}}
+function bkFilename(){const d=new Date();return'蔬菜批发备份_'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+String(d.getSeconds()).padStart(2,'0')+'.json'}
+function dlJSON(d,f){const b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=f;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u)}
+async function autoBk(){try{const d=await getAllData();d._backupTime=new Date().toISOString();d._version=2;const j=JSON.stringify(d);const bks=await getS('_backups',[]);bks.push({id:uid(),time:d._backupTime,size:j.length});while(bks.length>20)bks.shift();await saveSet('_backups',bks)}catch(e){console.error('自动备份失败',e)}}
+async function doBackup(){try{const d=await getAllData();d._backupTime=new Date().toISOString();d._version=2;dlJSON(d,bkFilename());await saveSet('_lastBk',new Date().toISOString());closeBackupBar();toast('备份成功！发到微信文件传输助手存着');await autoBk()}catch(e){toast('备份失败：'+e.message)}}
+function triggerImport(){document.getElementById('imp-file').click()}
+function handleImport(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{pendImp=JSON.parse(ev.target.result);confirm2('确认恢复','会覆盖现在所有数据，确定？',doRestore)}catch(err){toast('文件格式不对')}};r.readAsText(f);e.target.value=''}
+async function doRestore(){if(!pendImp)return;try{await restoreAll(pendImp);let c=0;for(const s of ST)if(pendImp[s])c+=pendImp[s].length;toast('恢复成功！共恢复'+c+'条数据');pendImp=null;renderBillPage();renderCustList();renderStats();loadSets();await autoBk()}catch(e){toast('恢复失败：'+e.message)}}
+async function checkBkReminder(){const last=await getS('_lastBk',null);if(!last||Date.now()-new Date(last).getTime()>864e5)document.getElementById('backup-bar').style.display='flex';else document.getElementById('backup-bar').style.display='none'}
+function closeBackupBar(){document.getElementById('backup-bar').style.display='none'}
+
+// ===== 预设菜品 =====
+async function showPreset(){const ds=await dbAll('dishes');const l=document.getElementById('pre-list');if(!ds.length)l.innerHTML='<div class="empty"><div class="ic">🥬</div><div class="tx">还没有预设菜品</div></div>';else l.innerHTML=ds.map(d=>`<div class="pre-i"><span class="pre-nm">${esc(d.name)}</span><span class="pre-del" onclick="delPre('${d.id}')">删除</span></div>`).join('');openM('m-preset')}
+function showAddPre(){openM('m-apre')}
+async function addPre(){const n=document.getElementById('apre-name').value.trim();if(!n){toast('请输入菜名');return}await dbPut('dishes',{id:uid(),name:n,lastPrice:0,lastCrate:'none',lastIce:false,lastIceW:0});document.getElementById('apre-name').value='';closeM('m-apre');toast('添加成功');showPreset()}
+async function delPre(id){confirm2('删除','确定删除这个预设菜品？',async()=>{await dbDel('dishes',id);showPreset()})}
+
+// ===== 客户管理 =====
+async function getCustDebt(cid){const bills=await dbIdx('bills','customerId',cid);const pays=await dbIdx('payments','customerId',cid);const b=bills.reduce((s,x)=>s+(x.totalCents||0),0);const p=pays.reduce((s,x)=>s+(x.amountCents||0),0);return b-p}
+async function renderCustList(){const cs=await dbAll('customers');const l=document.getElementById('cust-list');if(!cs.length){l.innerHTML='<div class="empty"><div class="ic">👥</div><div class="tx">还没有客户，点右上角新增</div></div>';return}l.innerHTML='';for(const c of cs){const debt=await getCustDebt(c.id);const cls=debt>0?'red':debt<0?'green':'red';const label=debt<=0?'清了':'欠款';l.innerHTML+=`<div class="cust-card" onclick="showCustDet('${c.id}')"><div class="cust-info"><div class="cust-nm">${esc(c.name)}</div>${c.phone?'<div class="cust-nt">'+esc(c.phone)+'</div>':''}${c.note?'<div class="cust-nt">'+esc(c.note)+'</div>':''}</div><div class="cust-debt"><div class="cust-amt ${cls}">${fmtC(debt)}</div><div class="cust-lb">${label}</div></div></div>`}}
+function showAddCust(editId){document.getElementById('acust-id').value=editId||'';document.getElementById('acust-title').textContent=editId?'编辑客户':'新增客户';if(editId){dbGet('customers',editId).then(c=>{if(c){document.getElementById('acust-name').value=c.name;document.getElementById('acust-phone').value=c.phone||'';document.getElementById('acust-note').value=c.note||''}})}else{document.getElementById('acust-name').value='';document.getElementById('acust-phone').value='';document.getElementById('acust-note').value=''}openM('m-acust')}
+async function saveCust(){const id=document.getElementById('acust-id').value;const name=document.getElementById('acust-name').value.trim();if(!name){toast('请输入姓名');return}const phone=document.getElementById('acust-phone').value.trim();const note=document.getElementById('acust-note').value.trim();if(id){const c=await dbGet('customers',id);c.name=name;c.phone=phone;c.note=note;await dbPut('customers',c);toast('修改成功')}else{await dbPut('customers',{id:uid(),name,phone,note,createdAt:new Date().toISOString()});toast('添加成功')}closeM('m-acust');renderCustList();if(!id&&document.getElementById('m-cpick').classList.contains('show')){closeM('m-cpick');selCust((await dbAll('customers')).slice(-1)[0].id,name)}}
+function showCustPicker(){renderCustPickList();openM('m-cpick')}
+async function renderCustPickList(q){let cs=await dbAll('customers');if(q)cs=cs.filter(c=>c.name.includes(q));const l=document.getElementById('cp-list');if(!cs.length)l.innerHTML='<div class="empty"><div class="tx">没有客户</div></div>';else{l.innerHTML='';for(const c of cs){const debt=await getCustDebt(c.id);l.innerHTML+=`<div class="pk-item" onclick="selCust('${c.id}','${esc(c.name)}')"><span>${esc(c.name)}</span>${debt>0?'<span style="color:var(--red);font-size:13px">欠'+fmtC(debt)+'</span>':''}</div>`}}}
+function filtCust(){renderCustPickList(document.getElementById('cp-srch').value.trim())}
+function selCust(id,name){curCustId=id;document.getElementById('bill-cust').innerHTML=`<div class="cust-sel"><span class="n">${esc(name)}</span><span class="ch" onclick="showCustPicker()">换客户</span></div>`;closeM('m-cpick')}
+async function showCustDet(id){curCustId=id;const c=await dbGet('customers',id);if(!c)return;document.getElementById('cdet-name').textContent=c.name;document.getElementById('cdet-note').textContent=[c.phone,c.note].filter(Boolean).join(' · ')||'';const debt=await getCustDebt(id);document.getElementById('cdet-debt').textContent=fmtC(debt);const bills=await dbIdx('bills','customerId',id);const pays=await dbIdx('payments','customerId',id);const bl=document.getElementById('cdet-bills');bl.innerHTML=bills.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).map(b=>{const paid=pays.filter(p=>p.billId===b.id).reduce((s,p)=>s+(p.amountCents||0),0);const ok=paid>=b.totalCents;return`<div class="bill-c" onclick="showBillDet('${b.id}')"><div class="hd"><span class="dt">${fmtDT(b.createdAt)}</span><span class="am">${fmtC(b.totalCents)}</span></div><div class="it">${(b.items||[]).map(i=>i.dishName).join('、')}</div><span class="st ${ok?'ok':'no'}">${ok?'已结清':'未结清'}</span></div>`}).join('')||'<div class="empty"><div class="tx">还没有账单</div></div>';const pl=document.getElementById('cdet-pays');pl.innerHTML=pays.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).map(p=>`<div class="pay-rec"><span>${fmtDT(p.createdAt)} ${esc(p.method||'')} ${esc(p.note||'')}</span><span class="pay-amt">+${fmtC(p.amountCents)}<span style="color:var(--red-l);cursor:pointer;margin-left:8px" onclick="delPay('${p.id}')">删</span></span></div>`).join('')||'<div class="empty"><div class="tx">还没有收款</div></div>';openM('m-cdet')}
+async function delCust(id){confirm2('删除客户','确定删除？所有账单和收款也会删除',async()=>{const bills=await dbIdx('bills','customerId',id);for(const b of bills){const pays=await dbIdx('payments','billId',b.id);for(const p of pays)await dbDel('payments',p.id);await dbDel('bills',b.id)}const pays=await dbIdx('payments','customerId',id);for(const p of pays)await dbDel('payments',p.id);await dbDel('customers',id);closeM('m-cdet');renderCustList();toast('已删除')})}
+
+// ===== 收款 =====
+function showPay(){document.getElementById('pay-amt').value='';document.getElementById('pay-note').value='';document.getElementById('pay-date').value=today();payMethod='微信';document.querySelectorAll('#pay-method-grp .tg-btn').forEach(b=>b.classList.toggle('active',b.dataset.m==='微信'));openM('m-pay')}
+function selPayM(el){payMethod=el.dataset.m;document.querySelectorAll('#pay-method-grp .tg-btn').forEach(b=>b.classList.toggle('active',b===el))}
+async function savePay(){const amt=toC(document.getElementById('pay-amt').value);if(!amt||amt<=0){toast('请输入金额');return}if(!curCustId){toast('请先选择客户');return}const note=document.getElementById('pay-note').value.trim();const date=document.getElementById('pay-date').value||today();await dbPut('payments',{id:uid(),customerId:curCustId,billId:curBillId||null,amountCents:amt,method:payMethod,note,date,createdAt:new Date().toISOString()});closeM('m-pay');toast('收款记录成功');await autoBk();if(document.getElementById('m-cdet').classList.contains('show'))showCustDet(curCustId);if(curBillId)showBillDet(curBillId);renderStats()}
+async function delPay(id){confirm2('删除收款','确定删除？欠款会加回去',async()=>{await dbDel('payments',id);toast('已删除');if(document.getElementById('m-cdet').classList.contains('show'))showCustDet(curCustId);renderStats()})}
+
+// ===== 账单详情 =====
+async function showBillDet(bid){curBillId=bid;const b=await dbGet('bills',bid);if(!b)return;const c=await dbGet('customers',b.customerId);const pays=await dbIdx('payments','billId',bid);const shop=await getS('shopName','蔬菜批发');const who=await getS('whoName','');let h=`<div class="bd-rcpt"><div style="text-align:center;font-size:16px;font-weight:700;margin-bottom:4px">${esc(shop)}</div><div style="text-align:center;font-size:12px;color:#666">谢谢照顾生意</div><hr class="bd-div"><div class="bd-line"><span>${fmtDT(b.createdAt)}</span></div><div class="bd-line"><span>客户：${esc(c?c.name:'未知')}</span></div><hr class="bd-div">`;(b.items||[]).forEach(i=>{h+=`<div class="bd-line"><span>${esc(i.dishName)}</span></div><div class="bd-line" style="font-size:12px"><span>${i.netWeight}斤 × ${frC(i.unitPriceCents)}元</span><span>= ${fmtC(i.vegCents)}元</span></div>`;if(i.crateCents>0)h+=`<div class="bd-line" style="font-size:12px;color:#666"><span>筐钱</span><span>${fmtC(i.crateCents)}元</span></div>`});h+=`<hr class="bd-div"><div class="bd-tot">合计：${fmtC(b.totalCents)}</div>`;if(who)h+=`<div style="text-align:center;font-size:12px;color:#666">记账人：${esc(who)}</div>`;h+=`<div class="bd-ft">数有问题随时说</div></div>`;if(pays.length){h+='<div class="sec-t" style="margin-top:16px">收款记录</div>';pays.forEach(p=>{h+=`<div class="pay-rec"><span>${fmtDT(p.createdAt)} ${esc(p.method||'')} ${esc(p.note||'')}</span><span class="pay-amt">+${fmtC(p.amountCents)}</span></div>`})}h+=`<div style="margin-top:16px;display:flex;gap:10px"><button class="btn btn-o" style="flex:1" onclick="showPay()">＋ 收款</button><button class="btn btn-d" style="flex:1" onclick="delBill('${b.id}')">删除账单</button></div>`;document.getElementById('bdet-content').innerHTML=h;openM('m-bdet')}
+async function delBill(id){confirm2('删除账单','确定删除？欠款会更新',async()=>{const b=await dbGet('bills',id);if(b){const pays=await dbIdx('payments','billId',id);for(const p of pays)await dbDel('payments',p.id);await dbDel('bills',id)}closeM('m-bdet');if(document.getElementById('m-cdet').classList.contains('show'))showCustDet(curCustId);toast('已删除');await autoBk();renderStats()})}
+
+// ===== 每日菜价 =====
+async function checkDailyPrice(){const t=today();const p=await dbIdx('daily_prices','date',t);if(!p.length)openDailyPrice()}
+async function openDailyPrice(){const t=today();const ex=await dbIdx('daily_prices','date',t);const all=await dbAll('dishes');if(ex.length)dpData=ex.map(p=>({id:p.id,dishName:p.dishName,unitPriceCents:p.unitPriceCents||0,crateType:p.crateType||'none',hasIce:p.hasIce||false,iceWPer:p.iceWPer||0}));else if(all.length)dpData=all.map(d=>({id:uid(),dishName:d.name,unitPriceCents:d.lastPriceCents||0,crateType:d.lastCrate||'none',hasIce:d.lastIce||false,iceWPer:d.lastIceW||0}));else dpData=[];renderDpList();openM('m-dp')}
+function renderDpList(){const l=document.getElementById('dp-list');if(!dpData.length)l.innerHTML='<div class="empty"><div class="ic">🥬</div><div class="tx">还没有菜品，点下面添加</div></div>';else l.innerHTML=dpData.map((d,i)=>`<div class="dp-item"><div class="dp-hd"><span class="dp-nm" onclick="editDpName(${i})">${esc(d.dishName)||'未命名'}</span><span class="dp-del" onclick="rmDpDish(${i})">删除</span></div><div class="dp-row"><label>单价</label><input type="number" inputmode="decimal" step="0.1" placeholder="0" value="${d.unitPriceCents?frC(d.unitPriceCents):''}" onchange="dpData[${i}].unitPriceCents=toC(this.value)"><span class="ci-unit">元/斤</span></div><div class="ct-btns"><button class="ct-btn ${d.crateType==='big'?'active':''}" onclick="setDpCrate(${i},'big')">大筐</button><button class="ct-btn ${d.crateType==='small'?'active':''}" onclick="setDpCrate(${i},'small')">小筐</button><button class="ct-btn ${d.crateType==='none'?'active':''}" onclick="setDpCrate(${i},'none')">不用筐</button></div><div class="ice-btns"><button class="ice-btn ${d.hasIce?'active':''}" onclick="setDpIce(${i},true)">有冰瓶</button><button class="ice-btn ${!d.hasIce?'active':''}" onclick="setDpIce(${i},false)">没有</button></div>${d.hasIce?`<div class="dp-row"><label>冰瓶重</label><input type="number" inputmode="decimal" step="0.1" placeholder="0" value="${d.iceWPer||''}" onchange="dpData[${i}].iceWPer=parseFloat(this.value)||0"><span class="ci-unit">斤/个</span></div>`:''}</div>`).join('');document.getElementById('dp-cnt').textContent='共'+dpData.length+'种菜'}
+function setDpCrate(i,t){dpData[i].crateType=t;renderDpList()}
+function setDpIce(i,h){dpData[i].hasIce=h;renderDpList()}
+function editDpName(i){const n=prompt('修改菜名：',dpData[i].dishName);if(n&&n.trim()){dpData[i].dishName=n.trim();renderDpList()}}
+function rmDpDish(i){dpData.splice(i,1);renderDpList()}
+async function addDpDish(){const all=await dbAll('dishes');const exist=dpData.map(d=>d.dishName);const avail=all.filter(d=>!exist.includes(d.name));const l=document.getElementById('pre4dp-list');if(avail.length)l.innerHTML=avail.map(d=>`<div class="vg-tag" onclick="addDishFromPre('${esc(d.name)}',${d.lastPriceCents||0},'${d.lastCrate||'none'}',${d.lastIce?1:0},${d.lastIceW||0})">${esc(d.name)}</div>`).join('');else l.innerHTML='<div class="empty" style="padding:20px"><div class="tx">预设菜品都加过了</div></div>';openM('m-pre4dp')}
+function addDishFromPre(n,p,c,i,w){dpData.push({id:uid(),dishName:n,unitPriceCents:p,crateType:c,hasIce:!!i,iceWPer:w});closeM('m-pre4dp');renderDpList()}
+function addManualDish(){closeM('m-pre4dp');openM('m-manual')}
+function confirmManual(){const n=document.getElementById('manual-name').value.trim();if(!n){toast('请输入菜名');return}dpData.push({id:uid(),dishName:n,unitPriceCents:0,crateType:'none',hasIce:false,iceWPer:0});document.getElementById('manual-name').value='';closeM('m-manual');renderDpList()}
+async function saveDp(){if(!dpData.length){toast('请至少添加一种菜');return}const t=today();for(const d of dpData)if(!d.dishName){toast('有菜品没填名字');return}const old=await dbIdx('daily_prices','date',t);for(const o of old)await dbDel('daily_prices',o.id);for(const d of dpData)await dbPut('daily_prices',{id:d.id,date:t,dishName:d.dishName,unitPriceCents:d.unitPriceCents,crateType:d.crateType,hasIce:d.hasIce,iceWPer:d.iceWPer});for(const d of dpData){const ds=await dbAll('dishes');const f=ds.find(x=>x.name===d.dishName);if(f){f.lastPriceCents=d.unitPriceCents;f.lastCrate=d.crateType;f.lastIce=d.hasIce;f.lastIceW=d.iceWPer;await dbPut('dishes',f)}else await dbPut('dishes',{id:uid(),name:d.dishName,lastPriceCents:d.unitPriceCents,lastCrate:d.crateType,lastIce:d.hasIce,lastIceW:d.iceWPer})}closeM('m-dp');toast('今日菜价已保存')}
+
+// ===== 称重计算器 =====
+let cS={dishName:'',unitPriceCents:0,grossWeight:0,crateType:'none',customCW:0,customCP:0,hasIce:false,iceCount:0,iceWPer:0,deductOther:0};
+let micRec=false,micRecog=null;
+async function openCalc(editIdx){calcEditIdx=typeof editIdx==='number'?editIdx:-1;if(calcEditIdx>=0&&bItems[calcEditIdx]){const it=bItems[calcEditIdx];cS={dishName:it.dishName,unitPriceCents:it.unitPriceCents,grossWeight:it.grossWeight,crateType:it.crateType||'none',customCW:it.customCW||0,customCP:it.customCP||0,hasIce:it.hasIce||false,iceCount:it.iceCount||0,iceWPer:it.iceWPer||0,deductOther:it.deductOther||0}}else cS={dishName:'',unitPriceCents:0,grossWeight:0,crateType:'none',customCW:0,customCP:0,hasIce:false,iceCount:0,iceWPer:0,deductOther:0};await renderCalcDishes();const bw=await getS('bigW',5),bp=await getS('bigP',40),sw=await getS('smW',4),sp=await getS('smP',30);document.getElementById('cr-big-d').textContent=`减${bw}斤 加${bp}元`;document.getElementById('cr-sm-d').textContent=`减${sw}斤 加${sp}元`;document.getElementById('c-gross').value=cS.grossWeight||'';document.getElementById('c-price').value=cS.unitPriceCents?frC(cS.unitPriceCents):'';document.getElementById('c-ded').value=cS.deductOther||0;document.getElementById('c-cw').value=cS.customCW||'';document.getElementById('c-cp').value=cS.customCP||'';selCrate(cS.crateType);togIce(cS.hasIce);if(cS.hasIce){document.getElementById('c-ic').value=cS.iceCount||0;document.getElementById('c-iw').value=cS.iceWPer||''}document.getElementById('c-custom-crate').style.display=cS.crateType==='custom'?'block':'none';initMic();calcUp();openM('m-calc')}
+async function renderCalcDishes(){const t=today();let ds=await dbIdx('daily_prices','date',t);if(!ds.length)ds=(await dbAll('dishes')).map(d=>({dishName:d.name,unitPriceCents:d.lastPriceCents||0,crateType:d.lastCrate||'none',hasIce:d.lastIce||false,iceWPer:d.lastIceW||0}));const l=document.getElementById('calc-dishes');l.innerHTML=ds.map(d=>`<div class="dish-cap ${cS.dishName===d.dishName?'active':''}" onclick="selCalcDish('${esc(d.dishName)}',${d.unitPriceCents||0},'${d.crateType||'none'}',${d.hasIce?1:0},${d.iceWPer||0})">${esc(d.dishName)}<span class="pr">${d.unitPriceCents?frC(d.unitPriceCents)+'元':''}</span></div>`).join('')+'<div class="dish-cap" onclick="selCalcOther()">其他菜</div>'}
+async function selCalcDish(n,p,c,i,w){cS.dishName=n;cS.unitPriceCents=p;cS.crateType=c;cS.hasIce=!!i;cS.iceWPer=w;document.getElementById('c-price').value=p?frC(p):'';selCrate(c);togIce(!!i);if(i)document.getElementById('c-iw').value=w||'';document.getElementById('c-custom-crate').style.display='none';await renderCalcDishes();calcUp()}
+function selCalcOther(){const n=prompt('输入菜名：');if(n&&n.trim()){cS.dishName=n.trim();cS.unitPriceCents=0;document.getElementById('c-price').value='';renderCalcDishes();calcUp()}}
+function selCrate(t){cS.crateType=t;document.querySelectorAll('.cr-btn').forEach(b=>b.classList.remove('active'));const btn=document.querySelector(`.cr-btn[data-t="${t}"]`);if(btn)btn.classList.add('active');if(t!=='custom')document.getElementById('c-custom-crate').style.display='none';calcUp()}
+function togCustomCrate(){const a=document.getElementById('c-custom-crate');if(a.style.display==='none'){a.style.display='block';cS.crateType='custom';document.querySelectorAll('.cr-btn').forEach(b=>b.classList.remove('active'))}else{a.style.display='none';cS.crateType='none';selCrate('none')}}
+function togIce(h){cS.hasIce=h;document.getElementById('ice-y').classList.toggle('active',h);document.getElementById('ice-n').classList.toggle('active',!h);document.getElementById('ice-area').style.display=h?'block':'none';if(h&&!cS.iceWPer)getS('iceW',1.5).then(w=>{cS.iceWPer=w;document.getElementById('c-iw').value=w;calcUp()});calcUp()}
+function setIC(n){cS.iceCount=n;document.getElementById('c-ic').value=n;calcUp()}
+function setIW(w){cS.iceWPer=w;document.getElementById('c-iw').value=w;calcUp()}
+function adjGross(n){const i=document.getElementById('c-gross');i.value=((parseFloat(i.value)||0)+n).toFixed(1);calcUp()}
+function setDed(n){cS.deductOther=n;document.getElementById('c-ded').value=n;calcUp()}
+async function calcUp(){const gw=parseFloat(document.getElementById('c-gross').value)||0;const upc=toC(document.getElementById('c-price').value);const ded=parseFloat(document.getElementById('c-ded').value)||0;const ccw=parseFloat(document.getElementById('c-cw').value)||0;const ccp=toC(document.getElementById('c-cp').value);const ic=parseInt(document.getElementById('c-ic').value)||0;const iw=parseFloat(document.getElementById('c-iw').value)||0;let cw=0,cm=0;const bw=await getS('bigW',5),bp=await getS('bigP',40),sw=await getS('smW',4),sp=await getS('smP',30);if(cS.crateType==='big'){cw=bw;cm=toC(bp)}else if(cS.crateType==='small'){cw=sw;cm=toC(sp)}else if(cS.crateType==='custom'){cw=ccw;cm=ccp}const itw=cS.hasIce?ic*iw:0;document.getElementById('ice-tot').textContent='共'+itw.toFixed(1)+'斤';const nw=Math.max(0,gw-cw-itw-ded);const vm=Math.round(nw*upc);const tot=vm+cm;document.getElementById('cr-net').textContent=nw.toFixed(1);document.getElementById('cr-veg').textContent=frC(vm);document.getElementById('cr-crate').textContent=frC(cm);document.getElementById('cr-total').textContent=fmtC(tot);cS.grossWeight=gw;cS.unitPriceCents=upc;cS.deductOther=ded;cS.customCW=ccw;cS.customCP=cm;cS.iceCount=ic;cS.iceWPer=iw}
+function confirmCalc(){if(!cS.dishName){toast('请先选菜');return}if(cS.grossWeight<=0){toast('请输入称出来的总重');return}if(cS.unitPriceCents<=0){toast('请输入单价');return}const nw=parseFloat(document.getElementById('cr-net').textContent)||0;const vm=toC(document.getElementById('cr-veg').textContent);const cm=toC(document.getElementById('cr-crate').textContent);const tot=vm+cm;const item={dishName:cS.dishName,grossWeight:cS.grossWeight,crateType:cS.crateType,customCW:cS.customCW,crateCents:cm,hasIce:cS.hasIce,iceCount:cS.iceCount,iceWPer:cS.iceWPer,iceTotalWeight:cS.hasIce?cS.iceCount*cS.iceWPer:0,deductOther:cS.deductOther,unitPriceCents:cS.unitPriceCents,netWeight:nw,vegCents:vm,itemTotalCents:tot};if(calcEditIdx>=0)bItems[calcEditIdx]=item;else bItems.push(item);closeM('m-calc');renderBillItems();toast(cS.dishName+' 已添加')}
+function closeCalc(){closeM('m-calc');stopMic()}
+
+// ===== 语音录入 =====
+function initMic(){const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SpeechRecognition){document.getElementById('mic-btn').classList.add('off');document.getElementById('mic-status').textContent='你的浏览器不支持语音，手动填就行';return}document.getElementById('mic-btn').classList.remove('off');document.getElementById('mic-status').textContent=''}
+function toggleMic(){if(micRec){stopMic();return}const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SpeechRecognition){toast('浏览器不支持语音识别');return}micRecog=new SpeechRecognition();micRecog.lang='zh-CN';micRecog.continuous=false;micRecog.interimResults=true;micRecog.onstart=()=>{micRec=true;document.getElementById('mic-btn').classList.add('rec');document.getElementById('mic-status').textContent='正在听... 说完再点一下';document.getElementById('mic-result').style.display='none'};micRecog.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;document.getElementById('mic-result').style.display='block';document.getElementById('mic-result').textContent='听到：'+t;if(e.results[e.results.length-1].isFinal)parseVoice(t)};micRecog.onerror=()=>{stopMic();document.getElementById('mic-status').textContent='没听清，再说一遍或者手动填'};micRecog.onend=()=>{if(micRec)stopMic()};try{micRecog.start()}catch(e){toast('语音启动失败')}}
+function stopMic(){micRec=false;const b=document.getElementById('mic-btn');if(b)b.classList.remove('rec');const s=document.getElementById('mic-status');if(s)s.textContent='';if(micRecog){try{micRecog.stop()}catch(e){}micRecog=null}}
+function parseVoice(txt){document.getElementById('mic-status').textContent='解析中...';const t=txt.replace(/\s/g,'');// 匹配菜名
+(async()=>{const dp=await dbIdx('daily_prices','date',today());const ds=dp.length?dp:(await dbAll('dishes')).map(d=>({dishName:d.name}));for(const d of ds){if(t.includes(d.dishName)){selCalcDish(d.dishName,d.unitPriceCents||0,d.crateType||'none',d.hasIce?1:0,d.iceWPer||0);break}}// 匹配总重
+const wm=t.match(/(\d+\.?\d*)\s*斤/);if(wm){document.getElementById('c-gross').value=parseFloat(wm[1]);cS.grossWeight=parseFloat(wm[1])}// 匹配筐
+if(t.includes('大筐'))selCrate('big');else if(t.includes('小筐'))selCrate('small');else if(t.includes('没筐')||t.includes('不用筐')||t.includes('无筐'))selCrate('none');// 匹配冰瓶
+const im=t.match(/(\d+)\s*个冰瓶|冰瓶\s*(\d+)\s*个/);if(im){const n=parseInt(im[1]||im[2]);togIce(true);setIC(n)}else if(t.includes('冰瓶')){togIce(true)}// 匹配单价
+const pm=t.match(/(\d+\.?\d*)\s*[块元]/);if(pm){document.getElementById('c-price').value=parseFloat(pm[1]);cS.unitPriceCents=toC(pm[1])}const pm2=t.match(/([一二三四五六七八九十\d]+)[块元]([半五])/);if(pm2){const n=parseCnNum(pm2[1])+(pm2[2]==='半'?0.5:0.5);document.getElementById('c-price').value=n;cS.unitPriceCents=toC(n)}calcUp();document.getElementById('mic-status').textContent='已填好，可以改'})()}
+function parseCnNum(s){const m={'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10};return m[s]||parseInt(s)||0}
+
+// ===== 记账页 =====
+function renderBillPage(){renderBillItems()}
+function renderBillItems(){const l=document.getElementById('bill-items');if(!bItems.length)l.innerHTML='<div class="empty"><div class="ic">📝</div><div class="tx">还没加菜，点下面按钮加第一道菜</div></div>';else l.innerHTML=bItems.map((it,i)=>{let d=`称了${it.grossWeight}斤`;if(it.crateType==='big')d+=' -大筐';else if(it.crateType==='small')d+=' -小筐';else if(it.crateType==='custom')d+=' -自定义筐';if(it.hasIce&&it.iceCount>0)d+=` -冰瓶${it.iceCount}个`;if(it.deductOther>0)d+=` -其他${it.deductOther}斤`;d+=` = 实重${it.netWeight}斤`;return`<div class="bi-card"><div class="bi-top"><span class="bi-name">${esc(it.dishName)}</span><div class="bi-acts"><span class="edit" onclick="openCalc(${i})">编辑</span><span class="del" onclick="rmBillItem(${i})">删除</span></div></div><div class="bi-detail">${esc(d)}</div><div class="bi-detail">${frC(it.unitPriceCents)}元/斤 × ${it.netWeight}斤 = ${fmtC(it.vegCents)}${it.crateCents>0?' +筐'+frC(it.crateCents)+'元':''}</div><div class="bi-total">${fmtC(it.itemTotalCents)}</div></div>`}).join('');const tot=bItems.reduce((s,it)=>s+(it.itemTotalCents||0),0);document.getElementById('bill-total').textContent=fmtC(tot)}
+function rmBillItem(i){bItems.splice(i,1);renderBillItems()}
+
+// ===== 生成账单 =====
+async function genBill(){if(!curCustId){toast('先选客户、加菜');return}if(!bItems.length){toast('先加至少一道菜');return}const tot=bItems.reduce((s,it)=>s+(it.itemTotalCents||0),0);const bill={id:uid(),customerId:curCustId,items:bItems.map(it=>({...it})),totalCents:tot,date:today(),createdAt:new Date().toISOString()};await dbPut('bills',bill);await autoBk();await genRcpt(bill);bItems=[];renderBillItems();toast('账单已生成！')}
+
+// ===== 小票生成 =====
+async function genRcpt(bill){const c=await dbGet('customers',bill.customerId);const shop=await getS('shopName','蔬菜批发');const who=await getS('whoName','');const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d');const W=320,P=20,LH=22;let H=P;H+=LH*2;H+=LH;H+=10;H+=bill.items.length*LH*2;H+=10;H+=LH*2;if(who)H+=LH;H+=LH;H+=P;canvas.width=W;canvas.height=H;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);let y=P;ctx.fillStyle='#000';ctx.font='bold 18px "Courier New",monospace';ctx.textAlign='center';ctx.fillText(shop,W/2,y+16);y+=LH;ctx.font='12px "Courier New",monospace';ctx.fillStyle='#666';ctx.fillText('谢谢照顾生意',W/2,y+12);y+=LH;ctx.setLineDash([4,4]);ctx.strokeStyle='#999';ctx.beginPath();ctx.moveTo(P,y);ctx.lineTo(W-P,y);ctx.stroke();ctx.setLineDash([]);y+=10;ctx.fillStyle='#000';ctx.font='13px "Courier New",monospace';ctx.textAlign='left';ctx.fillText(fmtDT(bill.createdAt),P,y+12);y+=LH;ctx.fillText('客户：'+(c?c.name:'未知'),P,y+12);y+=LH+4;ctx.setLineDash([4,4]);ctx.strokeStyle='#999';ctx.beginPath();ctx.moveTo(P,y);ctx.lineTo(W-P,y);ctx.stroke();ctx.setLineDash([]);y+=10;ctx.font='13px "Courier New",monospace';ctx.fillStyle='#000';bill.items.forEach(it=>{ctx.textAlign='left';ctx.fillText(it.dishName,P,y+12);y+=LH;ctx.fillStyle='#666';ctx.font='11px "Courier New",monospace';const det=it.netWeight+'斤 × '+frC(it.unitPriceCents)+'元 = '+fmtC(it.vegCents);ctx.fillText('  '+det,P,y+10);if(it.crateCents>0){ctx.textAlign='right';ctx.fillText('筐'+frC(it.crateCents)+'元',W-P,y+10)}y+=LH-4;ctx.fillStyle='#000';ctx.font='13px "Courier New",monospace'});y+=4;ctx.setLineDash([4,4]);ctx.strokeStyle='#999';ctx.beginPath();ctx.moveTo(P,y);ctx.lineTo(W-P,y);ctx.stroke();ctx.setLineDash([]);y+=14;ctx.font='bold 20px "Courier New",monospace';ctx.fillStyle='#000';ctx.textAlign='center';ctx.fillText('合计：'+fmtC(bill.totalCents),W/2,y+16);y+=LH+8;if(who){ctx.font='12px "Courier New",monospace';ctx.fillStyle='#666';ctx.fillText('记账人：'+who,W/2,y+10);y+=LH}ctx.font='12px "Courier New",monospace';ctx.fillStyle='#666';ctx.fillText('数有问题随时说',W/2,y+10);const url=canvas.toDataURL('image/png');const prev=document.getElementById('rcpt-prev');prev.innerHTML='';const img=document.createElement('img');img.src=url;img.style.maxWidth='100%';prev.appendChild(img);prev.dataset.url=url;openM('m-rcpt')}
+function dlRcpt(){const u=document.getElementById('rcpt-prev').dataset.url;if(!u)return;const a=document.createElement('a');a.href=u;a.download='小票_'+today()+'.png';document.body.appendChild(a);a.click();document.body.removeChild(a);toast('小票已下载')}
+async function shareRcpt(){const u=document.getElementById('rcpt-prev').dataset.url;if(!u)return;if(navigator.share){try{const blob=await(await fetch(u)).blob();const f=new File([blob],'小票.png',{type:'image/png'});await navigator.share({files:[f]})}catch(e){toast('长按图片保存，发微信')}}else toast('长按图片保存，发微信')}
+
+// ===== 统计 =====
+let statRange='7d';
+async function renderStats(){renderDateTabs();const{from,to}=getRange(statRange);const allBills=await dbAll('bills');const allPays=await dbAll('payments');const allCusts=await dbAll('customers');const wb=allBills.filter(b=>b.date>=from&&b.date<=to);const wp=allPays.filter(p=>{const d=p.date||fmtD(p.createdAt);return d>=from&&d<=to});const ts=wb.reduce((s,b)=>s+(b.totalCents||0),0);const tr=wp.reduce((s,p)=>s+(p.amountCents||0),0);const td=ts-tr;const allDebt=allBills.reduce((s,b)=>s+(b.totalCents||0),0)-allPays.reduce((s,p)=>s+(p.amountCents||0),0);document.getElementById('stat-cards').innerHTML=`<div class="st-card"><div class="lb">总销售额</div><div class="vl g">${fmtC(ts)}</div></div><div class="st-card"><div class="lb">总收款</div><div class="vl o">${fmtC(tr)}</div></div><div class="st-card"><div class="lb">还欠多少</div><div class="vl r">${fmtC(td)}</div></div><div class="st-card"><div class="lb">所有人共欠</div><div class="vl r">${fmtC(allDebt)}</div></div>`;const cm={};wb.forEach(b=>{if(!cm[b.customerId])cm[b.customerId]={b:0,p:0};cm[b.customerId].b+=b.totalCents||0});wp.forEach(p=>{if(!cm[p.customerId])cm[p.customerId]={b:0,p:0};cm[p.customerId].p+=p.amountCents||0});const ct=document.getElementById('stat-by-cust');if(!Object.keys(cm).length)ct.innerHTML='<div class="empty"><div class="tx">这段时间没有交易</div></div>';else ct.innerHTML=Object.entries(cm).map(([cid,d])=>{const c=allCusts.find(x=>x.id===cid);const nm=c?c.name:'未知';const bl=d.b-d.p;return`<div class="st-cust"><div class="nm">${esc(nm)}</div><div class="rw"><span>赊账</span><span>${fmtC(d.b)}</span></div><div class="rw"><span>已收</span><span>${fmtC(d.p)}</span></div><div class="rw"><span>还欠</span><span style="color:${bl>0?'var(--red)':'var(--green)'}">${fmtC(bl)}</span></div></div>`}).join('')}
+function renderDateTabs(){const tabs=[{k:'7d',l:'这7天'},{k:'p7d',l:'上7天'},{k:'1m',l:'这月'},{k:'all',l:'全部'}];document.getElementById('date-tabs').innerHTML=tabs.map(t=>`<div class="date-tab ${statRange===t.k?'active':''}" onclick="statRange='${t.k}';renderStats()">${t.l}</div>`).join('')}
+function getRange(r){const n=new Date();const todayStr=fmtD(n);if(r==='7d')return{from:fmtD(new Date(n.getTime()-6*864e5)),to:todayStr};if(r==='p7d')return{from:fmtD(new Date(n.getTime()-13*864e5)),to:fmtD(new Date(n.getTime()-7*864e5))};if(r==='1m')return{from:n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-01',to:todayStr};return{from:'2000-01-01',to:'2099-12-31'}}
+async function exportStats(){const{from,to}=getRange(statRange);const allBills=await dbAll('bills');const allPays=await dbAll('payments');const allCusts=await dbAll('customers');const wb=allBills.filter(b=>b.date>=from&&b.date<=to);const wp=allPays.filter(p=>{const d=p.date||fmtD(p.createdAt);return d>=from&&d<=to});const ts=wb.reduce((s,b)=>s+(b.totalCents||0),0);const tr=wp.reduce((s,p)=>s+(p.amountCents||0),0);const td=ts-tr;const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d');const W=360,P=20,LH=24;let H=P+LH*3+LH*2+10;const cm={};wb.forEach(b=>{if(!cm[b.customerId])cm[b.customerId]={b:0,p:0};cm[b.customerId].b+=b.totalCents||0});wp.forEach(p=>{if(!cm[p.customerId])cm[p.customerId]={b:0,p:0};cm[p.customerId].p+=p.amountCents||0});H+=Object.keys(cm).length*LH*3+P;canvas.width=W;canvas.height=H;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);let y=P;ctx.fillStyle='#000';ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillText('统计汇总',W/2,y+16);y+=LH;ctx.font='13px sans-serif';ctx.fillStyle='#666';ctx.fillText(from+' 至 '+to,W/2,y+10);y+=LH+6;ctx.fillStyle='#000';ctx.font='14px sans-serif';ctx.textAlign='left';ctx.fillText('销售额：'+fmtC(ts),P,y+12);y+=LH;ctx.fillText('收款：'+fmtC(tr),P,y+12);y+=LH;ctx.fillText('欠款：'+fmtC(td),P,y+12);y+=LH+6;ctx.setLineDash([4,4]);ctx.strokeStyle='#999';ctx.beginPath();ctx.moveTo(P,y);ctx.lineTo(W-P,y);ctx.stroke();ctx.setLineDash([]);y+=10;ctx.font='14px sans-serif';ctx.fillStyle='#000';Object.entries(cm).forEach(([cid,d])=>{const c=allCusts.find(x=>x.id===cid);ctx.fillText((c?c.name:'未知')+'：赊'+fmtC(d.b)+' 收'+fmtC(d.p)+' 欠'+fmtC(d.b-d.p),P,y+12);y+=LH});const url=canvas.toDataURL('image/png');const a=document.createElement('a');a.href=url;a.download='统计_'+today()+'.png';document.body.appendChild(a);a.click();document.body.removeChild(a);toast('统计图片已下载')}
+
+// ===== 初始化 =====
+async function init(){try{await openDB();await checkBkReminder();await checkDailyPrice();renderBillPage();loadSets()}catch(e){console.error('初始化失败',e);toast('数据库初始化失败，请刷新重试')}}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
